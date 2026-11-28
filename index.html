@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLY GIFT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#100b19;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+header{
+ text-align:center;
+ padding:22px;
+ border:1px solid #9b70dc;
+ border-radius:22px;
+ background:linear-gradient(145deg,#321b52,#171020);
+}
+.logo{
+ font-size:34px;
+ font-weight:bold;
+ color:#f5d477;
+ letter-spacing:2px;
+}
+.subtitle{color:#c5a9e8;margin-top:9px}
+.balance{
+ margin-top:22px;
+ padding:25px;
+ text-align:center;
+ border-radius:20px;
+ background:linear-gradient(135deg,#39205d,#21152d);
+ border:1px solid #b88a43;
+}
+.balance small{color:#e7c77a}
+.points{
+ font-size:42px;
+ color:#f5d477;
+ font-weight:bold;
+ margin:12px;
+}
+h3{color:#f5d477;margin-top:28px}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.item{
+ background:#21172d;
+ border:1px solid #60417e;
+ border-radius:17px;
+ padding:22px 8px;
+ text-align:center;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+.item span{
+ display:block;
+ font-size:30px;
+ margin-bottom:12px;
+}
+.item:active{background:#42265e}
+.footer{
+ text-align:center;
+ color:#b99bda;
+ margin-top:30px;
+ font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎁 FLY GIFT</div>
+ <div class="subtitle">عالم الهدايا والمكافآت</div>
+</header>
+
+<section class="balance">
+ <small>💰 رصيد نقاطك</small>
+ <div class="points">0</div>
+ <small>نقطة</small>
+</section>
+
+<h3>✨ القائمة الرئيسية</h3>
+
+<div class="grid">
+ <button class="item" onclick="choose('daily')">
+  <span>🎁</span>الهدية اليومية
+ </button>
+ <button class="item" onclick="choose('play')">
+  <span>🎮</span>العب واربح
+ </button>
+ <button class="item" onclick="choose('ref')">
+  <span>👥</span>دعوة الأصدقاء
+ </button>
+ <button class="item" onclick="choose('rank')">
+  <span>🏆</span>المتصدرون
+ </button>
+ <button class="item" onclick="choose('shop')">
+  <span>🎁</span>متجر الجوائز
+ </button>
+ <button class="item" onclick="choose('profile')">
+  <span>👤</span>حسابي
+ </button>
+</div>
+
+<div class="footer">
+ FLY GIFT © 2026<br>
+ اجمع النقاط واستمتع بالمكافآت
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function choose(section){
+ const names={
+  daily:"الهدية اليومية",
+  play:"العب واربح",
+  ref:"دعوة الأصدقاء",
+  rank:"المتصدرون",
+  shop:"متجر الجوائز",
+  profile:"حسابي"
+ };
+ tg.showAlert("قسم "+names[section]+" قيد الربط بالبوت.");
+}
+</script>
+
+</body>
+</html>
