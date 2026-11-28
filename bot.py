@@ -109,6 +109,7 @@ def main_menu():
             InlineKeyboardButton("👥 دعوة الأصدقاء", callback_data="ref"),
             InlineKeyboardButton("🏆 المتصدرون", callback_data="rank"),
         ],
+        [InlineKeyboardButton("🏅 مستواي وإنجازاتي", callback_data="achievements")],
         [InlineKeyboardButton("📋 المهام", callback_data="missions")],
     ])
 
@@ -120,6 +121,44 @@ def back_menu():
 def points_of(uid):
     row = db.execute("SELECT points FROM users WHERE id=?", (uid,)).fetchone()
     return int(row["points"]) if row else 0
+
+
+def level_info(points):
+    levels = [
+        (0, "🌱 مبتدئ"),
+        (100, "🥉 جامع النقاط"),
+        (250, "🥈 محترف"),
+        (500, "🥇 ذهبي"),
+        (1000, "👑 أسطورة"),
+    ]
+    current_index = 0
+    for index, (minimum, title) in enumerate(levels):
+        if points >= minimum:
+            current_index = index
+    minimum, title = levels[current_index]
+    if current_index == len(levels) - 1:
+        return title, "وصلت أعلى رتبة!", 100
+    next_minimum = levels[current_index + 1][0]
+    percent = min(100, int((points - minimum) * 100 / (next_minimum - minimum)))
+    return title, f"التقدم للرتبة التالية: {points}/{next_minimum} نقطة", percent
+
+
+def achievement_lines(uid, points):
+    achievements = []
+    milestones = [
+        (50, "🌟 أول 50 نقطة"),
+        (100, "💫 جامع 100 نقطة"),
+        (250, "💎 محترف 250 نقطة"),
+        (500, "👑 ذهبي 500 نقطة"),
+        (1000, "🏆 أسطورة 1000 نقطة"),
+    ]
+    for target, label in milestones:
+        achievements.append(("✅ " if points >= target else "🔒 ") + label)
+    owned = db.execute(
+        "SELECT COUNT(*) AS n FROM user_items WHERE user_id=?", (uid,)
+    ).fetchone()["n"]
+    achievements.append(("✅ " if owned >= 1 else "🔒 ") + "🎒 أول مقتنى")
+    return achievements
 
 
 async def safe_edit(query, text, keyboard=None):
@@ -200,6 +239,22 @@ async def handle_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
+    if action == "achievements":
+        points = points_of(uid)
+        level, progress_text, percent = level_info(points)
+        achievements = achievement_lines(uid, points)
+        filled = percent // 10
+        bar = "🟪" * filled + "⬛" * (10 - filled)
+        msg = (
+            "🏅 مستواي وإنجازاتي\n\n"
+            f"رتبتك الحالية: {level}\n"
+            f"{progress_text}\n"
+            f"{bar} {percent}%\n\n"
+            "🎖 إنجازاتك:\n" + "\n".join(achievements)
+        )
+        await safe_edit(query, msg, back_menu())
+        return
+
     if action == "profile":
         profile = db.execute(
             "SELECT first_name, username FROM user_profiles WHERE user_id=?",
@@ -215,6 +270,7 @@ async def handle_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"الاسم: {profile['first_name']}\n"
             f"المعرف: {username}\n"
             f"النقاط: {points_of(uid)} ⭐\n"
+            f"الرتبة: {level_info(points_of(uid))[0]}\n"
             f"المقتنيات: {owned} 🎒",
             back_menu(),
         )
